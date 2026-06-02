@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DermaScan — Análise de Pele</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" />
+</head>
+<body>
+
+  <!-- ── Link de salto (leitores de tela) ── -->
+  <a href="#analisar" class="skip-link">Ir para o conteúdo principal</a>
+
+  <!-- ── FAB de acessibilidade ── -->
+  <div class="a11y-fab" role="region" aria-label="Ferramentas de acessibilidade">
+    <div class="a11y-fab-menu" id="fabMenu" hidden>
+      <button class="fab-option" id="btnFontDec" aria-label="Diminuir tamanho da fonte">A− <span>Diminuir fonte</span></button>
+      <button class="fab-option" id="btnFontInc" aria-label="Aumentar tamanho da fonte">A+ <span>Aumentar fonte</span></button>
+      <button class="fab-option" id="btnContrast" aria-label="Alternar alto contraste" aria-pressed="false">◐ <span>Alto contraste</span></button>
+      <button class="fab-option" id="btnDyslexia" aria-label="Ativar fonte para dislexia" aria-pressed="false">Aa <span>Fonte dislexia</span></button>
+      <button class="fab-option" id="btnTTS" aria-label="Ativar leitura em voz alta" aria-pressed="false">🔊 <span>Leitura em voz alta</span></button>
+      <button class="fab-option" id="btnRuler" aria-label="Ativar réguas de leitura" aria-pressed="false">☰ <span>Réguas de leitura</span></button>
+      <div class="ruler-size-control" id="rulerSizeControl" hidden>
+        <button class="fab-option ruler-size-btn" id="btnRulerDec" aria-label="Diminuir régua">− <span>Régua menor</span></button>
+        <button class="fab-option ruler-size-btn" id="btnRulerInc" aria-label="Aumentar régua">+ <span>Régua maior</span></button>
+      </div>
+    </div>
+    <button class="a11y-fab-btn" id="fabBtn" aria-label="Abrir ferramentas de acessibilidade" aria-expanded="false">
+      ⓐ
+    </button>
+  </div>
+
+  <!-- ── Réguas de leitura ── -->
+  <div class="ruler-wrap" id="rulerWrap" aria-hidden="true">
+    <div class="ruler-band" id="rulerBand"></div>
+  </div>
+
+  <!-- ── Cabeçalho ── -->
+  <header role="banner">
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="header-logo">DermaScan</span>
+        <span class="header-badge">Uso educativo</span>
+      </div>
+      <nav class="header-nav" role="navigation" aria-label="Navegação principal">
+        <a href="#analisar">Analisar</a>
+        <a href="#saiba-mais">Saiba Mais</a>
+        <a href="#prevencao">Prevenção</a>
+        <a href="#profissional">Consultar</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">Ferramenta educativa</p>
+      <h1 class="hero-title">Análise visual de pele</h1>
+      <p class="hero-sub">
+        Envie uma foto de uma lesão ou mancha para receber uma análise informativa.
+        Esta ferramenta <strong>não substitui o diagnóstico médico</strong> — sempre
+        consulte um dermatologista.
+      </p>
+    </div>
+  </section>
+
+  <main role="main" id="main-content">
+
+    <!-- ── Secção: Analisar ── -->
+    <section id="analisar" class="section">
+      <div class="section-header">
+        <h2 class="section-title">Analisar imagem</h2>
+        <p class="section-sub">Envie uma foto de uma lesão ou mancha para receber uma análise informativa</p>
+      </div>
+
+      <div class="card">
+
+        <div class="card-header">
+          <h2 class="card-title">Enviar imagem para análise</h2>
+          <p class="card-sub">Formatos aceitos: JPEG, PNG, WebP · Máx. 10 MB</p>
+        </div>
+
+        <!-- Dicas de qualidade da foto -->
+        <div class="photo-tips">
+          <p class="photo-tips-title">Para melhores resultados, siga estas dicas:</p>
+          <ul class="photo-tips-list">
+            <li>Use boa iluminação — luz natural ou ambiente bem iluminado</li>
+            <li>Aproxime-se o suficiente para a lesão ocupar boa parte da imagem</li>
+            <li>Mantenha o telemóvel firme para evitar desfoque</li>
+            <li>Não use flash diretamente — pode criar reflexos e alterar as cores</li>
+            <li>Não aplique creme ou maquilhagem sobre a área antes de fotografar</li>
+          </ul>
+        </div>
+
+        <!-- Zona de upload -->
+        <div class="upload-zone" id="dropZone">
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <div class="upload-content">
+            <div class="upload-icon">↑</div>
+            <p class="upload-title">Arraste a imagem aqui ou clique para selecionar</p>
+            <p class="upload-hint">ou</p>
+            <button class="btn btn-outline" id="btnCamera" type="button">
+              Usar câmera
+            </button>
+          </div>
+        </div>
+
+        <!-- Câmera -->
+        <div class="camera-wrap" id="cameraWrap">
+          <video id="video" autoplay playsinline></video>
+          <div class="camera-controls">
+            <button class="btn btn-primary" id="btnCapture" type="button">Tirar foto</button>
+            <button class="btn btn-ghost"   id="btnCloseCamera" type="button">Cancelar</button>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImg" alt="Imagem selecionada para análise" />
+        </div>
+
+        <!-- Sintomas -->
+        <div class="symptoms-wrap" id="symptomsWrap">
+
+          <div class="symptoms-header">
+            <h3 class="symptoms-title">Sintomas e informações adicionais</h3>
+            <p class="symptoms-sub">
+              Preencher esta secção é opcional, mas ajuda a IA a gerar um relatório mais completo e preciso.
+            </p>
+          </div>
+
+          <!-- Duração -->
+          <div class="field-group">
+            <label class="field-label">Há quanto tempo tem esta lesão?</label>
+            <div class="radio-group" id="durationGroup">
+              <label class="radio-option">
+                <input type="radio" name="duration" value="Menos de 1 mês" />
+                <span>Menos de 1 mês</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="duration" value="1 a 3 meses" />
+                <span>1 a 3 meses</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="duration" value="3 a 6 meses" />
+                <span>3 a 6 meses</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="duration" value="Mais de 6 meses" />
+                <span>Mais de 6 meses</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Sintomas -->
+          <div class="field-group">
+            <label class="field-label">Assinale os sintomas que está a sentir:</label>
+            <div class="checkbox-grid" id="symptomsGroup">
+              <label class="checkbox-option">
+                <input type="checkbox" value="Coceira" />
+                <span>Coceira</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" value="Sangramento espontâneo" />
+                <span>Sangramento</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" value="Dor ou sensibilidade" />
+                <span>Dor ou sensibilidade</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" value="Ardor" />
+                <span>Ardor</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" value="Formação de crosta" />
+                <span>Formação de crosta</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" value="Mudança recente de tamanho" />
+                <span>Cresceu recentemente</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" value="Mudança recente de cor" />
+                <span>Cor mudou recentemente</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" value="Mudança recente de forma" />
+                <span>Forma mudou recentemente</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Nota livre -->
+          <div class="field-group">
+            <label class="field-label" for="noteInput">Alguma outra observação? <span class="field-optional">(opcional)</span></label>
+            <textarea id="noteInput" class="field-textarea" rows="3"
+              placeholder="Ex: a lesão apareceu após exposição solar intensa, ou tem histórico familiar de câncer de pele…"></textarea>
+          </div>
+
+          <!-- Botões de ação -->
+          <div class="action-row">
+            <button class="btn btn-primary" id="btnAnalyze" type="button">Gerar relatório</button>
+            <button class="btn btn-ghost"   id="btnClear"   type="button">Remover imagem</button>
+          </div>
+
+        </div>
+
+        <!-- Loader -->
+        <div class="loader" id="loader">
+          <div class="spinner"></div>
+          <p class="loader-text">A gerar o relatório com IA…</p>
+          <p class="loader-sub">Pode demorar alguns segundos</p>
+        </div>
+
+        <!-- Resultado -->
+        <div class="result-wrap" id="resultCard" role="region" aria-label="Relatório da análise" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">Relatório da análise</span>
+            <span class="result-disclaimer">Apenas informativo</span>
+          </div>
+          <div class="result-body" id="resultBody"></div>
+          <div class="result-footer">
+            Esta análise tem caráter exclusivamente educativo e <strong>não constitui diagnóstico médico</strong>.
+            Consulte sempre um dermatologista para avaliação profissional.
+          </div>
+        </div>
+
+        <!-- Erro -->
+        <div class="error-box" id="errorBox" role="alert" aria-live="assertive">
+          <span class="error-icon" aria-hidden="true">!</span>
+          <span id="errorMsg"></span>
+        </div>
+
+      </div>
+
+      <div class="notice">
+        <strong>Aviso importante:</strong> Esta ferramenta é apenas educativa. Nenhuma imagem é armazenada.
+        O processamento ocorre no momento da análise e os dados não são retidos.
+      </div>
+
+    </section>
+
+    <!-- ── Secção: Saiba Mais ── -->
+    <section id="saiba-mais" class="section">
+      <div class="section-header">
+        <h2 class="section-title">Saiba Mais</h2>
+        <p class="section-sub">Informações sobre câncer de pele, sinais de alerta e como se proteger</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Tópicos sobre saúde da pele">
+        <button class="tab active" data-tab="cancer" role="tab" aria-selected="true" aria-controls="tab-cancer">Câncer de Pele</button>
+        <button class="tab" data-tab="abcde" role="tab" aria-selected="false" aria-controls="tab-abcde">Critério ABCDE</button>
+        <button class="tab" data-tab="pinta" role="tab" aria-selected="false" aria-controls="tab-pinta">Pinta × Melanoma</button>
+        <button class="tab" data-tab="galeria" role="tab" aria-selected="false" aria-controls="tab-galeria">Galeria Visual</button>
+      </div>
+
+      <!-- Tab: Câncer de Pele -->
+      <div class="tab-content active" id="tab-cancer" role="tabpanel" aria-labelledby="tab-cancer">
+        <div class="info-text">
+          <p>O câncer de pele é o tipo mais comum no Brasil — cerca de <strong>30% de todos os tumores malignos</strong>, segundo o INCA. A boa notícia é que, quando detectado cedo, tem altas chances de cura. Existem três tipos principais, cada um com características e riscos diferentes.</p>
+
+          <h3>Tipos principais</h3>
+          <ul>
+            <li><strong>Carcinoma basocelular</strong> — o mais comum, cresce lentamente e raramente se espalha para outros órgãos</li>
+            <li><strong>Carcinoma espinocelular</strong> — tem maior potencial de disseminação e requer atenção mais rápida</li>
+            <li><strong>Melanoma</strong> — o menos frequente, mas o mais agressivo, responsável pela maioria das mortes por câncer de pele</li>
+          </ul>
+
+          <h3>Causas e fatores de risco</h3>
+          <p>A principal causa é a exposição acumulada à radiação ultravioleta do sol ao longo da vida. Qualquer pessoa pode desenvolver câncer de pele, mas alguns fatores aumentam o risco:</p>
+          <ul>
+            <li>Pele, cabelos e olhos claros</li>
+            <li>Histórico familiar ou pessoal da doença</li>
+            <li>Muitas pintas ou pintas de aparência irregular</li>
+            <li>Queimaduras solares repetidas, especialmente na infância</li>
+          </ul>
+
+          <h3>Quando procurar um médico</h3>
+          <p>Não espere os sintomas piorarem. Consulte um dermatologista se notar:</p>
+          <ul>
+            <li>Uma lesão que não cicatriza em mais de quatro semanas</li>
+            <li>Uma pinta que muda de tamanho, cor ou forma</li>
+            <li>Qualquer mancha que sangre sem motivo aparente</li>
+          </ul>
+
+          <h3>Diagnóstico</h3>
+          <p>O diagnóstico é feito por um dermatologista através do exame clínico da pele. Quando há suspeita, dois exames complementares podem ser utilizados:</p>
+          <ul>
+            <li><strong>Dermatoscopia</strong> — uso de um instrumento com lente de aumento e luz especial que permite visualizar estruturas da pele não visíveis a olho nu, aumentando a precisão da avaliação</li>
+            <li><strong>Biópsia</strong> — remoção de uma pequena amostra do tecido suspeito para análise laboratorial, confirmando ou descartando o diagnóstico</li>
+          </ul>
+
+          <h3>Tratamento</h3>
+          <p>O tratamento depende do tipo, tamanho e estágio da lesão. Os mais comuns são:</p>
+          <ul>
+            <li><strong>Cirurgia</strong> — remoção da lesão com margem de segurança, sendo o tratamento mais frequente e eficaz para a maioria dos casos</li>
+            <li><strong>Criocirurgia</strong> — congelamento da lesão com nitrogênio líquido, indicado para lesões superficiais e pequenas</li>
+            <li><strong>Radioterapia</strong> — usada em casos onde a cirurgia não é possível ou como complemento ao tratamento</li>
+            <li><strong>Imunoterapia e terapia-alvo</strong> — opções mais modernas utilizadas principalmente no tratamento do melanoma avançado</li>
+          </ul>
+          <p>Quanto mais cedo o diagnóstico, mais simples e eficaz tende a ser o tratamento. Lesões detectadas no início muitas vezes requerem apenas uma pequena cirurgia ambulatorial.</p>
+        </div>
+      </div>
+
+      <!-- Tab: ABCDE -->
+      <div class="tab-content" id="tab-abcde" role="tabpanel" aria-labelledby="tab-abcde">
+        <div class="prose">
+          <p>O critério ABCDE é uma ferramenta criada por dermatologistas para ajudar a identificar características suspeitas em pintas e lesões. É um ponto de partida para perceber quando vale a pena marcar uma consulta — não um diagnóstico.</p>
+        </div>
+
+        <div class="abcde-list">
+          <div class="abcde-item">
+            <div class="abcde-letter">A</div>
+            <div class="abcde-content">
+              <h3>Assimetria</h3>
+              <p>Uma pinta comum tem forma simétrica. Se traçar uma linha ao meio, as duas metades são parecidas. Pintas onde um lado não corresponde ao outro merecem atenção.</p>
+            </div>
+          </div>
+          <div class="abcde-item">
+            <div class="abcde-letter">B</div>
+            <div class="abcde-content">
+              <h3>Bordas</h3>
+              <p>Bordas irregulares, serrilhadas ou mal definidas — como se a pinta "se espalhasse" para os lados — são um sinal de alerta.</p>
+            </div>
+          </div>
+          <div class="abcde-item">
+            <div class="abcde-letter">C</div>
+            <div class="abcde-content">
+              <h3>Cor</h3>
+              <p>Pintas saudáveis têm cor uniforme. Variações de cor dentro da mesma lesão — tons de castanho, preto, vermelho ou branco — são preocupantes.</p>
+            </div>
+          </div>
+          <div class="abcde-item">
+            <div class="abcde-letter">D</div>
+            <div class="abcde-content">
+              <h3>Diâmetro</h3>
+              <p>Lesões maiores que 6 mm (o tamanho de uma borracha de lápis) devem ser avaliadas. Melanomas podem ser menores — o tamanho sozinho não define o risco.</p>
+            </div>
+          </div>
+          <div class="abcde-item">
+            <div class="abcde-letter">E</div>
+            <div class="abcde-content">
+              <h3>Evolução</h3>
+              <p>Qualquer mudança ao longo do tempo é o sinal mais importante: crescimento, mudança de cor ou forma, início de coceira ou sangramento. Conhecer as próprias pintas é fundamental.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="abcde-note">
+          O critério ABCDE é uma referência educativa. Apenas um dermatologista pode fazer uma avaliação correta.
+        </div>
+      </div>
+
+      <!-- Tab: Pinta × Melanoma -->
+      <div class="tab-content" id="tab-pinta" role="tabpanel" aria-labelledby="tab-pinta">
+        <div class="info-text">
+          <p>A maioria das pessoas tem entre 10 e 40 pintas pelo corpo — quase todas inofensivas. Conhecer os sinais ajuda a perceber quando algo merece atenção.</p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card safe">
+            <div class="compare-header">
+              <span class="compare-icon">●</span>
+              <h3>Pinta Comum</h3>
+            </div>
+            <ul>
+              <li>Simétrica e regular</li>
+              <li>Bordas bem definidas</li>
+              <li>Cor uniforme</li>
+              <li>Estável ao longo do tempo</li>
+              <li>Não sangra nem coça</li>
+            </ul>
+          </div>
+          <div class="compare-card danger">
+            <div class="compare-header">
+              <span class="compare-icon">◉</span>
+              <h3>Sinal de Alerta</h3>
+            </div>
+            <ul>
+              <li>Assimétrica</li>
+              <li>Bordas irregulares</li>
+              <li>Múltiplas cores</li>
+              <li>Muda com o tempo</li>
+              <li>Pode sangrar ou coçar</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="compare-footer">
+          Em caso de dúvida, consulte. Só um dermatologista pode diferenciar com segurança uma pinta comum de uma lesão suspeita.
+        </div>
+      </div>
+
+      <!-- Tab: Galeria Visual -->
+      <div class="tab-content" id="tab-galeria" role="tabpanel" aria-labelledby="tab-galeria">
+        <div class="info-text">
+          <p>As imagens abaixo são referências educativas para ajudar a identificar visualmente diferentes tipos e estágios de câncer de pele. Lembre-se: apenas um dermatologista pode fazer um diagnóstico correto.</p>
+        </div>
+
+        <!-- Melanoma -->
+        <div class="gallery-section">
+          <h3 class="gallery-type">Melanoma</h3>
+          <div class="gallery-grid">
+            <figure class="gallery-item">
+              <img src="/static/img/melanoma-inicial-1.jpg" alt="Melanoma em estágio inicial com bordas irregulares" loading="lazy" />
+              <figcaption>
+                <span class="gallery-stage stage-early">Estágio inicial</span>
+                <p>Lesão assimétrica com bordas irregulares e variação de cor. Diâmetro ainda pequeno, mas já com sinais de alerta pelo critério ABCDE.</p>
+              </figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="/static/img/melanoma-inicial-2.jpg" alt="Melanoma superficial com múltiplas cores" loading="lazy" />
+              <figcaption>
+                <span class="gallery-stage stage-early">Estágio inicial</span>
+                <p>Melanoma de disseminação superficial com variações de cor (preto, castanho e rosado) dentro da mesma lesão.</p>
+              </figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="/static/img/melanoma-avancado-1.jpg" alt="Melanoma avançado com ulceração" loading="lazy" />
+              <figcaption>
+                <span class="gallery-stage stage-advanced">Estágio avançado</span>
+                <p>Melanoma nodular com crescimento elevado, ulceração e coloração intensa. Requer tratamento urgente.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Carcinoma Basocelular -->
+        <div class="gallery-section">
+          <h3 class="gallery-type">Carcinoma Basocelular</h3>
+          <div class="gallery-grid">
+            <figure class="gallery-item">
+              <img src="/static/img/basocelular-inicial-1.jpg" alt="Carcinoma basocelular em estágio inicial" loading="lazy" />
+              <figcaption>
+                <span class="gallery-stage stage-early">Estágio inicial</span>
+                <p>Nódulo pequeno, brilhante e perolado, com vasinhos visíveis. É o tipo mais comum de câncer de pele e cresce lentamente.</p>
+              </figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="/static/img/basocelular-avancado-1.jpg" alt="Carcinoma basocelular avançado com ulceração" loading="lazy" />
+              <figcaption>
+                <span class="gallery-stage stage-advanced">Estágio avançado</span>
+                <p>Lesão maior com bordas elevadas e centro ulcerado. Apesar do crescimento lento, sem tratamento pode invadir tecidos adjacentes.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Carcinoma Espinocelular -->
+        <div class="gallery-section">
+          <h3 class="gallery-type">Carcinoma Espinocelular</h3>
+          <div class="gallery-grid">
+            <figure class="gallery-item">
+              <img src="/static/img/espinocelular-inicial-1.jpg" alt="Carcinoma espinocelular em estágio inicial" loading="lazy" />
+              <figcaption>
+                <span class="gallery-stage stage-early">Estágio inicial</span>
+                <p>Mancha avermelhada, áspera e descamativa que pode formar crosta. Frequente em áreas de maior exposição solar, como rosto e orelhas.</p>
+              </figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="/static/img/espinocelular-avancado-1.jpg" alt="Carcinoma espinocelular avançado" loading="lazy" />
+              <figcaption>
+                <span class="gallery-stage stage-advanced">Estágio avançado</span>
+                <p>Lesão elevada, irregular e com possível sangramento. Tem maior potencial de disseminação do que o basocelular.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <p class="gallery-source">Imagens: DermNet NZ — dermnetnz.org · Uso educativo</p>
+      </div>
+
+    </section>
+
+    <!-- ── Secção: Prevenção ── -->
+    <section id="prevencao" class="section">
+      <div class="section-header">
+        <h2 class="section-title">Prevenção</h2>
+        <p class="section-sub">Hábitos simples que reduzem significativamente o risco</p>
+      </div>
+
+      <div class="info-text">
+        <p>O câncer de pele é um dos mais preveníveis. A maioria dos casos está diretamente ligada à exposição solar acumulada ao longo da vida — e pequenos hábitos diários fazem grande diferença. A Sociedade Brasileira de Dermatologia recomenda:</p>
+        <ul>
+          <li><strong>Protetor solar FPS 30 ou superior todos os dias</strong>, mesmo em dias nublados — a radiação UV atravessa as nuvens. Reaplique a cada duas horas ao sol</li>
+          <li><strong>Evite o sol entre 10h e 16h</strong>, quando a radiação é mais intensa. Use chapéu de aba larga, óculos com proteção UV e roupas de manga longa quando possível</li>
+          <li><strong>Não use câmaras de bronzeamento artificial</strong> — a Organização Mundial da Saúde as classifica como cancerígenas comprovadas</li>
+          <li><strong>Autoexame mensal</strong>: examine toda a pele num espelho com boa iluminação, incluindo couro cabeludo, entre os dedos e plantas dos pés. Conhecer as próprias pintas é a melhor forma de notar mudanças</li>
+          <li><strong>Consulta anual ao dermatologista</strong> para mapeamento profissional, mesmo sem sintomas — especialmente se tiver fatores de risco</li>
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- ── Secção: Consultar Profissional ── -->
+    <section id="profissional" class="section">
+      <div class="consult-card">
+        <div class="consult-text">
+          <h2>Consulte um Profissional</h2>
+          <p>
+            Esta ferramenta foi desenvolvida para fins educativos e de consciencialização.
+            Nenhuma IA, por mais avançada que seja, substitui a avaliação clínica de um médico dermatologista.
+          </p>
+          <p>
+            Se tens qualquer dúvida sobre uma mancha ou lesão — especialmente se apresenta
+            características do critério ABCDE ou está a mudar —
+            <strong>procura um dermatologista o mais brevemente possível</strong>.
+          </p>
+          <ul class="consult-list">
+            <li>O diagnóstico precoce aumenta drasticamente as chances de cura</li>
+            <li>O exame dermatológico é rápido, simples e indolor</li>
+            <li>O mapeamento de pintas pode ser feito anualmente como prevenção</li>
+          </ul>
+        </div>
+        <div class="consult-action">
+          <p class="consult-cta-text">Não adie a sua saúde</p>
+          <p class="consult-cta-sub">Agende uma consulta com um dermatologista</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <canvas id="canvas" style="display:none"></canvas>
+  <!-- VLibras -->
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
